@@ -27,6 +27,9 @@ class TelegramShort(object):
             elif isinstance(dbuf, bytes):
                 tgr = list(dbuf)
 
+            if len(tgr) != 5:
+                raise MBusFrameDecodeError("Invalid M-Bus length")
+
             self._header.load(tgr)
 
             if not self.check_crc():

@@ -51,7 +51,10 @@ class TelegramLong(object):
             if self.header.lField.parts[0] < 3:
                 raise MBusFrameDecodeError("Invalid M-Bus length value")
 
-            self.body.load(tgr[headerLength:-2])
+            try:
+                self.body.load(tgr[headerLength:-2])
+            except IndexError:
+                raise MBusFrameDecodeError("Truncated M-Bus frame body")
 
             if self.body.isVariableData is False:
                 raise MBusFrameDecodeError("Not a variable data long frame")

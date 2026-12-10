@@ -170,5 +170,10 @@ class TestSequenceFunctions(unittest.TestCase):
         self.assertEqual(meterbus.recv_frame(stream), False)
         self.assertEqual(stream.tell(), declared_length + 6)
 
+    def test_truncated_long_frame_returns_false(self):
+        stream = io.BytesIO(bytes.fromhex(
+            "680c0c680802727856341224f927ced97b16"))
+        self.assertEqual(meterbus.recv_frame(stream), False)
+
 if __name__ == '__main__':
     unittest.main()
