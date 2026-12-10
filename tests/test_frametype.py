@@ -58,6 +58,29 @@ class TestSequenceFunctions(unittest.TestCase):
         with self.assertRaises(MBusFrameDecodeError):
             meterbus.TelegramLong.parse(frame)
 
+    def test_long_frame_truncated_body_header(self):
+        # Valid length and checksum, but the fixed data header stops
+        # after the access number
+        frame = bytes.fromhex("680c0c680802727856341224f927ced97b16")
+        with self.assertRaises(MBusFrameDecodeError):
+            meterbus.load(frame)
+
+    def test_long_frame_truncated_record(self):
+        # Valid length and checksum, last record uses a plain-text VIF
+        # (0xFC) but its length byte is missing
+        frame = bytes.fromhex(
+            "681111680805723408005496153200f200000002fcdc16")
+        with self.assertRaises(MBusFrameDecodeError):
+            meterbus.load(frame)
+
+    def test_control_frame_wrong_length(self):
+        with self.assertRaises(MBusFrameDecodeError):
+            meterbus.load(bytes.fromhex("6803036808017b" + "00" * 9 + "8416"))
+
+    def test_short_frame_wrong_length(self):
+        with self.assertRaises(MBusFrameDecodeError):
+            meterbus.load(bytes.fromhex("10129b680400"))
+
     def test_ack_parse_fail(self):
         with self.assertRaises(FrameMismatch):
             # Give it the wrong frame

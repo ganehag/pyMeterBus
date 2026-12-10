@@ -41,6 +41,9 @@ class TelegramControl(object):
             if self.header.lField.parts[0] != 3:
                 raise FrameMismatch()
 
+            if len(tgr) != 9:
+                raise MBusFrameDecodeError("Invalid M-Bus length")
+
             self.body.load(tgr[headerLength:-2])
 
             if not self.check_crc():
